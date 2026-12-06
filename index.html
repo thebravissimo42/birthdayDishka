@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С днём рождения, Дишка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deep:   #030812;
+    --bg-mid:    #081422;
+    --bg-soft:   #0e2138;
+    --gold:      #c9a55c;
+    --gold-br:   #e8cc8a;
+    --gold-dim:  rgba(201, 165, 92, .35);
+    --blue:      #5fb4dc;
+    --blue-dim:  rgba(95, 180, 220, .25);
+    --text:      #e6edf5;
+    --text-soft: #b8c8d8;
+    --text-mute: #7e94a8;
+    --wrong:     #c97070;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, #14304f 0%, transparent 55%),
+      radial-gradient(ellipse 100% 60% at 50% 110%, #0a1c30 0%, transparent 60%),
+      linear-gradient(180deg, #040a14 0%, #081422 45%, #050d18 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 90px 24px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* ───────── Оверлеи ───────── */
+  .spotlight {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 45% at 50% 6%,
+                rgba(95, 180, 220, .13), transparent 65%);
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: 20; pointer-events: none;
+    background: radial-gradient(ellipse 85% 75% at 50% 50%,
+                transparent 40%, rgba(0, 0, 0, .5) 100%);
+  }
+  .grain {
+    position: fixed; inset: 0; z-index: 21; pointer-events: none;
+    opacity: .055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 300px 300px;
+  }
+  .letterbox {
+    position: fixed; left: 0; right: 0; height: 22px;
+    background: #01040a; z-index: 30; pointer-events: none;
+  }
+  .letterbox-top {
+    top: 0;
+    animation: barTop 1.1s cubic-bezier(.22,1,.36,1) .1s both;
+  }
+  .letterbox-bottom {
+    bottom: 0;
+    animation: barBottom 1.1s cubic-bezier(.22,1,.36,1) .1s both;
+  }
+  @keyframes barTop    { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  @keyframes barBottom { from { transform: translateY(100%); }  to { transform: translateY(0); } }
+
+  /* ───────── Сцена ───────── */
+  .stage {
+    position: relative;
+    z-index: 10;
+    margin: auto;
+    width: 100%;
+    max-width: 700px;
+    transition: opacity .4s ease, filter .4s ease, transform .4s ease;
+  }
+  .stage.hidden {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-6px);
+  }
+
+  /* ───────── Анимации появления ───────── */
+  [data-anim] {
+    opacity: 0;
+    animation: revealUp .85s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(18px); filter: blur(5px); }
+    to   { opacity: 1; transform: none;             filter: blur(0); }
+  }
+
+  /* ───────── Заголовки сцен ───────── */
+  .scene-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 11px;
+    letter-spacing: .42em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 34px;
+    padding-left: .42em;
+    white-space: nowrap;
+  }
+  .scene-label::before,
+  .scene-label::after {
+    content: '';
+    height: 1px;
+    width: 42px;
+    flex-shrink: 0;
+  }
+  .scene-label::before { background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+  .scene-label::after  { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+
+  /* ───────── Интро ───────── */
+  .title-wrap { text-align: center; margin-bottom: 28px; }
+  .title-line {
+    display: block;
+    font-size: clamp(19px, 3vw, 27px);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-soft);
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+  }
+  .title-name {
+    display: block;
+    font-size: clamp(52px, 9vw, 86px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: .02em;
+    color: var(--gold-br);
+    text-shadow: 0 0 60px rgba(232, 204, 138, .32);
+  }
+
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 34px;
+    color: var(--gold);
+    font-size: 11px;
+  }
+  .ornament::before,
+  .ornament::after {
+    content: '';
+    height: 1px;
+    width: 70px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+
+  .narration {
+    font-size: clamp(16px, 2.2vw, 20px);
+    line-height: 1.75;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-soft);
+    text-align: center;
+    max-width: 560px;
+    margin: 0 auto 44px;
+  }
+
+  /* ───────── Кнопки ───────── */
+  .btn-cta {
+    display: block;
+    margin: 0 auto;
+    padding: 16px 52px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    color: var(--gold-br);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .35s ease, color .35s ease,
+                border-color .35s ease, box-shadow .35s ease;
+  }
+  .btn-cta:hover {
+    background: var(--gold);
+    color: #0a1728;
+    border-color: var(--gold-br);
+    box-shadow: 0 0 40px rgba(201, 165, 92, .45);
+  }
+  .btn-cta:active { transform: translateY(1px); }
+
+  /* ───────── Вопрос ───────── */
+  .premise {
+    font-size: clamp(15px, 2vw, 18px);
+    line-height: 1.75;
+    font-style: italic;
+    color: var(--text-soft);
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 26px;
+  }
+  .question {
+    font-size: clamp(22px, 3.4vw, 30px);
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  /* ───────── Варианты ───────── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .option {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 16px 22px 16px 26px;
+    background: rgba(14, 33, 56, .55);
+    border: 1px solid var(--blue-dim);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background-color .3s ease, border-color .3s ease,
+                transform .3s ease, box-shadow .3s ease, opacity .3s ease;
+  }
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform .3s ease;
+  }
+  .option:hover:not(:disabled) {
+    background: rgba(20, 45, 75, .72);
+    border-color: var(--gold-dim);
+    transform: translateX(4px);
+  }
+  .option:hover:not(:disabled)::before { transform: scaleY(1); }
+  .option:disabled { cursor: default; }
+
+  .option.correct {
+    border-color: var(--gold);
+    background: rgba(201, 165, 92, .12);
+    color: var(--gold-br);
+    box-shadow: 0 0 28px rgba(201, 165, 92, .18),
+                inset 0 0 22px rgba(201, 165, 92, .06);
+  }
+  .option.correct::before { transform: scaleY(1); background: var(--gold-br); }
+
+  .option.wrong {
+    border-color: rgba(201, 112, 112, .4);
+    background: rgba(201, 112, 112, .08);
+    color: var(--text-mute);
+    opacity: .5;
+  }
+  .option.wrong::before { background: var(--wrong); }
+
+  .option:disabled:not(.correct):not(.wrong) { opacity: .32; }
+
+  /* ───────── Фидбэк ───────── */
+  .feedback-slot { max-width: 560px; margin: 0 auto; }
+
+  .feedback {
+    margin-top: 28px;
+    padding: 22px 26px;
+    background: rgba(8, 20, 36, .78);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+    font-size: 18px;
+    line-height: 1.65;
+    font-style: italic;
+    color: var(--text-soft);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, .35);
+    animation: fbIn .6s cubic-bezier(.22,1,.36,1) both;
+  }
+  .feedback.wrong-fb { border-left-color: var(--wrong); }
+
+  @keyframes fbIn {
+    from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+    to   { opacity: 1; transform: none;             filter: blur(0); }
+  }
+
+  .feedback-actions { margin-top: 20px; }
+
+  .btn-next {
+    display: inline-block;
+    padding: 12px 34px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    color: var(--gold-br);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .3s ease, color .3s ease, box-shadow .3s ease;
+  }
+  .btn-next:hover {
+    background: var(--gold);
+    color: #0a1728;
+    box-shadow: 0 0 28px rgba(201, 165, 92, .4);
+  }
+
+  /* ───────── Финал ───────── */
+  .finale-text {
+    font-size: clamp(17px, 2.3vw, 21px);
+    line-height: 1.8;
+    color: var(--text-soft);
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 40px;
+  }
+  .finale-text p { margin-bottom: 1.1em; }
+  .finale-text p:last-child { margin-bottom: 0; color: var(--text); }
+
+  .signature {
+    font-family: 'Marck Script', 'Brush Script MT', cursive;
+    font-size: clamp(38px, 5.5vw, 56px);
+    line-height: 1.1;
+    color: var(--gold-br);
+    text-align: center;
+    text-shadow: 0 0 50px rgba(232, 204, 138, .35);
+    margin-bottom: 52px;
+  }
+
+  .the-end {
+    font-size: 12px;
+    letter-spacing: .7em;
+    text-transform: uppercase;
+    color: var(--text-mute);
+    text-align: center;
+    padding-left: .7em;
+    margin-bottom: 36px;
+  }
+
+  .btn-restart {
+    display: block;
+    margin: 0 auto;
+    background: none;
+    border: none;
+    color: var(--text-mute);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px 4px;
+    transition: color .3s ease;
+  }
+  .btn-restart:hover { color: var(--gold-br); }
+
+  /* ───────── Адаптив ───────── */
+  @media (max-width: 600px) {
+    body { padding: 72px 16px; }
+    .letterbox { height: 16px; }
+    .scene-label { font-size: 10px; letter-spacing: .32em; gap: 10px; padding-left: .32em; }
+    .scene-label::before, .scene-label::after { width: 24px; }
+    .option { padding: 14px 16px 14px 20px; font-size: 16px; }
+    .feedback { padding: 18px 18px; font-size: 16px; }
+    .btn-cta { padding: 14px 34px; font-size: 14px; }
+    .btn-next { font-size: 13px; padding: 11px 26px; }
+    .narration { margin-bottom: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="spotlight"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div class="letterbox letterbox-top"></div>
+<div class="letterbox letterbox-bottom"></div>
+
+<main class="stage" id="stage"></main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ТЕКСТЫ СЦЕН
+   type: 'any'   — любой ответ правильный
+   type: 'right' — нужно найти правильный; на неверные показываем
+                    свой комментарий и даём попробовать ещё раз
+   type: 'final' — финальная сцена, любой ответ ведёт к финалу
+   ═══════════════════════════════════════════════════════════════ */
+
+const questions = [
+
+  /* ── Сцена I ──────────────────────────────────────────────── */
+  {
+    type: 'any',
+    premise: null,
+    question: 'В каком году в России отменили крепостное право?',
+    options: ['1861', '1861', '1861', '1861'],
+    feedback: 'Хм… Правильно! Я подозревал, что такими вопросами тебя не запутаешь. Придётся двигаться по хардкору. Не бойся давать неправильные ответы. И тем более — не бойся давать правильные.',
+    nextLabel: 'Да-да'
+  },
+
+  /* ── Сцена II ─────────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'У тебя день рождения. Кир готовит тебе праздничный суп. И тебе кажется, что он хочет добавить в него что-то из «запрещёнки». Вот ему кто-то звонит. У тебя есть возможность проникнуть на кухню и тайком избавиться от одного из выложенных на столе ингредиентов.',
+    question: 'От чего ты избавишься?',
+    options: [
+      { text: 'Картопля.',            feedback: 'Давай мы с картошкой просто притворимся, что этого не было. Попробуй ещё.' },
+      { text: 'Моркоу.',              feedback: 'А что будет придавать супу нужный оттенок и лёгкую сладость? Не годится. Думай!' },
+      { text: 'Фрика-фрика-дельки.',  feedback: 'Да, это, конечно, сомнительный ингредиент. Но всё же не тот. Надо хорошенько поразмыслить.' },
+      { text: 'Баклажан-клод-ван-дамм.', correct: true, feedback: 'Суп с баклажанами?! Видимо, это был не Кир, а инопланетянин. Надо бы его проверить…' }
+    ],
+    nextLabel: 'Ску-ко-ти-ща, давай дальше'
+  },
+
+  /* ── Сцена III ────────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'Ты успешно избавляешься от баклажанов. Но тут приходит Кир и подозрительно на тебя смотрит. Атака — лучшее нападение!',
+    question: 'Какой вопрос нужно задать кудрявому, чтобы узнать, а не инопланетянин ли он?',
+    options: [
+      { text: 'Твоя любимая группа?', feedback: 'Вопрос хороший, но слишком лёгкий. Любой инопланетянин точно слушает либо The National, либо Radiohead.' },
+      { text: 'Как звали австралийскую тётушку, о которой ты мне ни разу не рассказывала?', feedback: 'Без комментариев. Если бы у него была такая тётушка… Думай дальше.' },
+      { text: 'Почему ты так сильно храпишь ночью?', correct: true, feedback: 'Бинго! Это тот самый контрольный вопрос, который вы придумали. И на него должен быть дан строго контрольный ответ!' },
+      { text: 'Где деньги?', feedback: 'Слишком философский вопрос. Никто не знает на него ответ. Даже инопланетянин. Нужно подумать ещё.' }
+    ],
+    nextLabel: 'Изи-пизи, где сложные вопросы?'
+  },
+
+  /* ── Сцена IV ─────────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'Кир чешет репу и отвечает: «Я вообще-то не храплю. Я соплю». С твоих плеч будто падает тысячелетний груз. В последний раз бросая взгляд на кухню и столовые приборы, ты вспоминаешь, что давненько не списывалась с одной своей старой знакомой.',
+    question: 'Какой предмет навёл тебя на такие мысли?',
+    options: [
+      { text: 'Штопор.', feedback: 'Если бы дело было в штопоре, в вопросе бы фигурировало слово «собутыльница». Так что прочь этот вариант. Думаем дальше.' },
+      { text: 'Нож.',    feedback: 'Эээ… По идее речь должна идти о ком-то, чей разум (или язык) остёр как бритва? Но два самых умных человека в мире уже стоят на кухне. Так что не подходит!' },
+      { text: 'Вилка.',  correct: true, feedback: 'Ну конечно! И не простая Вилка, а Египетская! Но это ничего не значит. Потому что твоя лучшая подружка — Ксюша.' },
+      { text: 'Сито.',   feedback: 'Этот вариант никуда не годится. И вообще — звучит как имя итальянского друга. Откуда у тебя такие?' }
+    ],
+    nextLabel: 'Дальше, дальше'
+  },
+
+  /* ── Сцена V ──────────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'Ты оставляешь Кира с его супом и выходишь в коридор. Вилка, Ксюня… Так забавно, что за вашим знакомством стоят три буквы.',
+    question: 'Что это за буквы?',
+    options: [
+      { text: 'ЖКХ.', feedback: 'Ага, и познакомились вы, когда стояли в очереди на оплату коммуналки… Смешно! Но неправильно.' },
+      { text: 'УПК.', feedback: 'Неужели вы все мечтали стать юристами и штудировали уголовно-процессуальный кодекс?! Не верю!' },
+      { text: 'NCC.', correct: true, feedback: 'Вот оно! New Cinema Classes. Там вы и познакомились с Ксюней.' },
+      { text: 'NYC.', feedback: 'Ну… Вариант классный, но составителю данного увеселения ничего не известно о ваших общих прогулках по Нью-Йорку. Так что ещё попытка!' }
+    ],
+    nextLabel: 'Я тебя сделаю'
+  },
+
+  /* ── Сцена VI ─────────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'Кстати о Ксюне. Ты ведь «привезла» ей мужа с огромной харизмой и милым НИКнеймом.',
+    question: 'Что это за НИКнейм?',
+    options: [
+      { text: 'Оригато.',  feedback: 'Ага. Хорошо хоть не оригами! Думаем дальше.' },
+      { text: 'Бисквито.', feedback: 'Он, конечно, любит сладости! Но не настолько… Ты точно знаешь правильный ответ!' },
+      { text: 'Карлито.',  feedback: 'Ну это вообще уже что-то обидное. Или нет? В любом случае, правильный ответ — другой.' },
+      { text: 'Кикито.',   correct: true, feedback: 'Вот оно! Ты и здесь отлично справилась.' }
+    ],
+    nextLabel: 'Ещё один вопросик, всего один'
+  },
+
+  /* ── Сцена VII ────────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'Ты приходишь в комнату, а по телевизору почему-то показывают твой любимый ромком.',
+    question: 'Как он называется?',
+    options: [
+      { text: 'Коснись меня, если дотянешься.',  feedback: 'Здесь я просто покраснею, и мы пойдём думать дальше.' },
+      { text: 'Засни, если получится.',            feedback: 'Вариант жизненный… Да. Но неправильный!' },
+      { text: 'Влюбись в меня, если осмелишься.',  correct: true, feedback: 'Да! Да! Да! Я осмелился и влюбился… Ой. Это я вслух сказал?! В любом случае ответ правильный.' },
+      { text: 'Смирись, если не терпится.',        feedback: 'Звучит как буддийская мантра. Оставим это буддистам и подумаем ещё.' }
+    ],
+    nextLabel: 'И ещё один вопросик'
+  },
+
+  /* ── Сцена VIII ───────────────────────────────────────────── */
+  {
+    type: 'right',
+    premise: 'В комнату заходит Кир. У него на голове кастрюля с дырками для глаз. Он предлагает тебе отправиться на реалити-шоу.',
+    question: 'Какое ты выберешь?',
+    options: [
+      { text: 'Гвозди в тундрах.',  feedback: 'Такого шоу не существует. И очень жаль. Подумай ещё!' },
+      { text: 'Звёзды в джунглях.',  correct: true, feedback: 'Бинго! Вот туда-то вы с Киром сейчас и отправитесь…' },
+      { text: 'Большой пунш.',       feedback: 'Звучит заманчиво. Но я бы не стал пробовать! Давай подумаем ещё.' },
+      { text: 'Справка на морковь.', feedback: 'Наверное, это как-то связано с супом, который Кир так и не сварил. Выяснять не будем! Нужен правильный ответ.' }
+    ],
+    nextLabel: 'Да сколько можно!'
+  },
+
+  /* ── Сцена IX ─────────────────────────────────────────────── */
+  {
+    type: 'any',
+    premise: 'Осталось совсем чуть-чуть. Вы с Киром переноситесь на тропический пляж. На пляже вас поджидает Панда, похожая на Галустяна. Тут-то ты и понимаешь, что что-то не так.',
+    question: 'Как объяснить происходящее?',
+    options: ['Это всё сон.', 'Это всё сон.', 'Это всё сон.', 'Это всё сон.'],
+    feedback: 'Ого! Тебя невозможно запугать. Ты поняла, что всё это было сном. И твой день рождения ещё впереди! Так и быть — я дам тебе возможность проснуться. Но для этого придётся вспомнить одну важную вещь…',
+    nextLabel: 'Самый важный вопрос'
+  },
+
+  /* ── Сцена X ──────────────────────────────────────────────── */
+  {
+    type: 'final',
+    premise: null,
+    question: 'Кто ты?',
+    options: ['Диана.', 'Изумительная.', 'Шикарная.', 'Красивая.', 'Абсолютная.']
+  }
+];
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/* ═══════════════════════════════════════════════════════════════ */
+
+const stage = document.getElementById('stage');
+let currentIndex = 0;
+let transitioning = false;
+
+/* ── Служебное: смена сцены с киношным переходом ── */
+function showScene(html, immediate = false) {
+  if (transitioning && !immediate) return;
+
+  if (immediate) {
+    stage.innerHTML = html;
+    animateIn();
+    return;
+  }
+
+  transitioning = true;
+  stage.classList.add('hidden');
+
+  setTimeout(() => {
+    stage.innerHTML = html;
+    animateIn();
+    void stage.offsetWidth;          // форсируем reflow
+    stage.classList.remove('hidden');
+    setTimeout(() => { transitioning = false; }, 420);
+  }, 420);
+}
+
+function animateIn() {
+  stage.querySelectorAll('[data-anim]').forEach((el, i) => {
+    el.style.animationDelay = (0.12 + i * 0.09) + 's';
+  });
+}
+
+function optText(o) { return typeof o === 'string' ? o : o.text; }
+
+/* ═══════════════════════════════════════════════════════════════
+   ЭКРАНЫ
+   ═══════════════════════════════════════════════════════════════ */
+
+function renderIntro(immediate = false) {
+  showScene(`
+    <div class="scene">
+      <div class="scene-label" data-anim>Специальный Показ</div>
+
+      <div class="title-wrap" data-anim>
+        <span class="title-line">С днём рождения,</span>
+        <span class="title-name">Дишка</span>
+      </div>
+
+      <div class="ornament" data-anim>◆</div>
+
+      <p class="narration" data-anim>
+        Привет! Так получилось, что ты уже знаешь, что я подарю тебе
+        на день рождения… Но если ты думала, что подарок окажется у тебя
+        просто так… то ты ошиблась! Ха-ха! Сначала тебе нужно пройти
+        небольшой тест и доказать всем, что ты именно та, за кого себя выдаёшь.
+      </p>
+
+      <button class="btn-cta" data-anim data-action="start">Я не боюсь</button>
+    </div>
+  `, immediate);
+}
+
+function renderQuestion(index) {
+  const q = questions[index];
+  const num = ROMAN[index];
+
+  const optionsHTML = q.options.map((opt, i) => `
+    <button class="option" data-anim data-option-index="${i}">${optText(opt)}</button>
+  `).join('');
+
+  showScene(`
+    <div class="scene">
+      <div class="scene-label" data-anim>Сцена ${num}</div>
+
+      ${q.premise ? `<p class="premise" data-anim>${q.premise}</p>` : ''}
+
+      <h2 class="question" data-anim>${q.question}</h2>
+
+      <div class="options">${optionsHTML}</div>
+
+      <div class="feedback-slot" id="feedbackSlot"></div>
+    </div>
+  `);
+}
+
+function renderFinale() {
+  showScene(`
+    <div class="scene finale">
+      <div class="scene-label" data-anim>Финал</div>
+
+      <div class="finale-text" data-anim>
+        <p>Да! Всё верно! Это ты. Самая классная, умная, красивая
+           и зажигательная девчонка. Дишка-Крутышка. Невероятная Малышка…</p>
+        <p>Ты точно та, за кого себя выдаёшь! И пора получить свой подарок.
+           Он находится в чехле для укулеле… Хотя подожди… Если это всё сон,
+           то существует ли подарок?</p>
+        <p>Никто не знает… Но стоит проверить!</p>
+      </div>
+
+      <div class="signature" data-anim>Люблю тебя</div>
+      <div class="the-end" data-anim>Fin</div>
+
+      <button class="btn-restart" data-anim data-action="restart">Смотреть снова</button>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ЛОГИКА ОТВЕТОВ
+   ═══════════════════════════════════════════════════════════════ */
+
+function disableAllOptions() {
+  stage.querySelectorAll('.option').forEach(b => b.disabled = true);
+}
+
+function handleOption(btn) {
+  if (btn.disabled || transitioning) return;
+
+  const q = questions[currentIndex];
+  const idx = parseInt(btn.dataset.optionIndex, 10);
+
+  /* ── Любой ответ верный ── */
+  if (q.type === 'any') {
+    disableAllOptions();
+    btn.classList.add('correct');
+    showFeedback(q.feedback, q.nextLabel, false);
+    return;
+  }
+
+  /* ── Нужен правильный ответ ── */
+  if (q.type === 'right') {
+    const opt = q.options[idx];
+
+    if (opt.correct) {
+      disableAllOptions();
+      btn.classList.add('correct');
+      showFeedback(opt.feedback, q.nextLabel, false);
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      showFeedback(opt.feedback, null, true);
+    }
+    return;
+  }
+
+  /* ── Финальная сцена ── */
+  if (q.type === 'final') {
+    disableAllOptions();
+    btn.classList.add('correct');
+    setTimeout(renderFinale, 650);
+  }
+}
+
+function showFeedback(text, nextLabel, isWrong) {
+  const slot = document.getElementById('feedbackSlot');
+  if (!slot) return;
+
+  const cls = isWrong ? 'feedback wrong-fb' : 'feedback';
+  const actionHTML = nextLabel
+    ? `<div class="feedback-actions">
+         <button class="btn-next" data-action="next">${nextLabel}</button>
+       </div>`
+    : '';
+
+  slot.innerHTML = `<div class="${cls}">${text}${actionHTML}</div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   КЛИКИ
+   ═══════════════════════════════════════════════════════════════ */
+
+stage.addEventListener('click', (e) => {
+
+  /* Кнопка-вариант */
+  const optionBtn = e.target.closest('.option');
+  if (optionBtn) { handleOption(optionBtn); return; }
+
+  /* Кнопки-действия */
+  const actionBtn = e.target.closest('[data-action]');
+  if (!actionBtn) return;
+
+  const action = actionBtn.dataset.action;
+
+  if (action === 'start') {
+    currentIndex = 0;
+    renderQuestion(0);
+  }
+
+  if (action === 'next') {
+    currentIndex++;
+    if (currentIndex < questions.length) renderQuestion(currentIndex);
+  }
+
+  if (action === 'restart') {
+    currentIndex = 0;
+    renderIntro();
+  }
+});
+
+/* ── Старт ── */
+renderIntro(true);
+</script>
+</body>
+</html>
